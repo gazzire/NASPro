@@ -64,16 +64,6 @@ async function estado() {
   return e;
 }
 
-function ultimaCopia() {
-  try {
-    const log = fs.readFileSync(path.join(HOME, '.pm2', 'logs', 'copiador-out.log'), 'utf8');
-    const linha = log.trim().split('\n').reverse().find((l) => l.includes('Passada concluida'));
-    return linha ? linha.slice(0, 11) : null;
-  } catch (e) {
-    return null;
-  }
-}
-
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const CSS = `:root{--parede:#e9edf4;--papel:#fff;--tinta:#1b2440;--suave:#5a6482;--linha:#d3d9e6;--musica:#2f50c8;--filme:#7b2d63;--foto:#f0b23a;--certo:#1d7a57;--alerta:#c0392b}
@@ -133,17 +123,6 @@ const paisagem = '<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hid
 
 const pagina = (corpo, voltar, segundos = voltar ? 0 : 60) => `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NASPro</title><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/icone-192.png"><meta name="theme-color" content="#2f50c8">${segundos ? `<meta http-equiv="refresh" content="${segundos}">` : ''}<style>${CSS}</style></head><body><main><div class="topo">${voltar ? '<a class="pilula" href="/">Voltar</a>' : '<span class="marca">NASPro</span><span><a class="pilula" href="/dashboard">Dashboard</a> <a class="pilula" href="/conectores">Conectores</a></span>'}</div>${corpo}</main></body></html>`;
 
-// The "Atualizar do Drive" button leaves a note that termux/copiador.sh picks up.
-const PEDIDO = path.join(__dirname, 'atualizar-agora');
-const OCUPADO = path.join(__dirname, 'copiando');
-const atualizando = () => fs.existsSync(PEDIDO) || fs.existsSync(OCUPADO);
-
-function botaoAtualizar() {
-  const ultima = ultimaCopia();
-  return `<form method="post" action="/atualizar"><button class="principal botao" ${atualizando() ? 'disabled' : ''}>${atualizando() ? 'Atualizando do Drive…' : 'Atualizar do Drive'}</button></form>
-${ultima ? `<p class="suave centro">Última atualização: ${esc(ultima)}</p>` : ''}`;
-}
-
 async function inicio() {
   const e = await estado();
   const musicas = contarMusicas();
@@ -158,13 +137,13 @@ async function inicio() {
 <a class="porta filme" href="/filmes">${pelicula}<h2>Filmes</h2><span>${filmes ? `${filmes} no celular` : 'Nenhum ainda'}</span></a>
 <a class="porta foto" href="/fotos">${paisagem}<h2>Fotos</h2><span>${fotos ? `${fotos} no celular` : 'Nenhuma ainda'}</span></a>
 </div>
-${botaoAtualizar()}
+<a class="principal" href="/biblioteca?aba=musica">Baixar músicas e fotos</a>
 <a class="principal" href="/controle">Controle remoto</a>
-<a class="principal" href="https://drive.google.com/drive/search?q=SERVIDOR" target="_blank" rel="noopener">Adicionar arquivos no Drive</a>`, false, atualizando() ? 8 : 60);
+<a class="principal" href="https://drive.google.com/drive/search?q=SERVIDOR" target="_blank" rel="noopener">Adicionar arquivos no Drive</a>`, false, 60);
 }
 
 const gb = (kb) => (kb / 1048576).toFixed(1).replace('.', ',');
-const NOMES = { painel: 'Tela do NASPro', tocador: 'Tocador de músicas', copiador: 'Cópia do Drive', 'bot-servidor': 'NASPro SYS (Telegram)', 'telegram-ia-bridge': 'NASPro IA (Telegram)', 'pm2-logrotate': 'Limpeza dos registros' };
+const NOMES = { painel: 'Tela do NASPro', tocador: 'Tocador de músicas', juntador: 'Organizador de arquivos', 'bot-servidor': 'NASPro SYS (Telegram)', 'telegram-ia-bridge': 'NASPro IA (Telegram)', 'pm2-logrotate': 'Limpeza dos registros' };
 
 function memoria() {
   try {
@@ -208,7 +187,6 @@ ${bloco('Acervo', [
     ['Músicas', contarMusicas()],
     ['Filmes', listarFilmes().length],
     ['Fotos', listarFotos().length],
-    ['Última cópia do Drive', ultimaCopia() || 'ainda não registrada'],
   ])}
 <p class="suave">Atualiza sozinho a cada 30 segundos.</p>`, true, 30);
 }
@@ -302,15 +280,23 @@ summary:focus-visible{outline:3px solid #f0b23a;outline-offset:3px}
 details p{margin-top:10px;background:rgba(0,0,0,.75);border-radius:6px;padding:10px 14px;color:#d6d6da;overflow-wrap:anywhere}
 h2{font-size:19px;padding:12px 4vw 0}
 @media(max-width:600px){body{padding:0 0 84px}nav{top:auto;right:0;width:auto;height:64px;flex-direction:row;justify-content:space-around}.destaque{justify-content:flex-end;min-height:66vh}.cena{width:100%}.cena::before{background:linear-gradient(to top,#111114 6%,transparent 70%)}}
-.fileira{display:flex;gap:10px;overflow-x:auto;padding:14px 4vw;scroll-snap-type:x mandatory;scroll-padding:0 4vw}
+.fileira{display:flex;gap:10px;overflow-x:auto;padding:14px 4vw;scroll-snap-type:x mandatory;scroll-padding:0 4vw;scrollbar-width:thin;scrollbar-color:#3a3a44 transparent}
 .capa{position:relative;flex:0 0 clamp(130px,13vw,230px);aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#2a2a30;scroll-snap-align:start;transition:transform .18s}
 .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .capa b{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;font-size:14px;line-height:1.25;background:linear-gradient(transparent,rgba(0,0,0,.92));overflow-wrap:anywhere}
 .capa:hover,.capa:focus-visible{transform:scale(1.07)}
 .vazio{padding:110px 4vw;color:#b9b9c0}
+.drive{display:flex;flex-direction:column;gap:6px;flex:0 0 clamp(130px,13vw,230px);scroll-snap-align:start}
+.drive .capa{flex:none;width:100%}
+.drive button,.drive .escolher,button.outro{font:inherit;font-weight:800;border:0;border-radius:6px;color:#fff;cursor:pointer}
+.drive button,.drive .escolher{display:block;width:100%;padding:10px 4px;background:#23232b;text-align:center;font-size:14px}
+.drive small{color:#9a9aa4;text-align:center}
 @media(prefers-reduced-motion:reduce){.capa{transition:none}}
 .outro{background:rgba(120,120,128,.65);font-weight:800;font-size:17px;padding:14px 22px;border-radius:6px}
 .ficha{min-height:max(420px,80vh)}
+.temporadas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 4vw;max-width:34em}
+.temporadas a{text-align:center;white-space:nowrap;padding:12px 4px;border-radius:99px;background:#1c1c22;font-weight:800}
+.temporadas a[aria-current]{background:#f0b23a;color:#111}
 .episodios{display:flex;flex-direction:column;gap:8px;padding:10px 4vw 30px;max-width:60em}
 .episodio{position:relative;display:flex;gap:14px;align-items:center;background:#1c1c22;border-radius:8px;padding:14px 16px;overflow:hidden}
 .episodio span{flex:1;overflow-wrap:anywhere;color:#d6d6da}
@@ -366,7 +352,11 @@ const cena = (f) => {
 function ficha(req, f, serie) {
   const todas = posicoes();
   const alvo = serie ? proximoDe(serie, todas) : { f };
-  const { titulo, dados } = serie ? { titulo: serie.nome, dados: `${serie.episodios.length} episódios` } : fichaFilme(f);
+  const temporadas = serie ? [...new Set(serie.episodios.map((e) => e.temporada))] : [];
+  const pedida = Number(new URL(req.url, 'http://x').searchParams.get('t'));
+  const aberta = temporadas.includes(pedida) ? pedida : alvo.temporada;
+  const quantas = temporadas.length > 1 ? `${temporadas.length} temporadas · ` : '';
+  const { titulo, dados } = serie ? { titulo: serie.nome, dados: `${quantas}${serie.episodios.length} episódios` } : fichaFilme(f);
   const mais = extras(alvo.f);
   const linha = [mais.nota && `★ ${mais.nota} IMDb`, dados, mais.classificacao, serie ? '' : mais.duracao, mais.genero].filter(Boolean).join(' · ');
   const p = todas[relativo(alvo.f)];
@@ -374,14 +364,36 @@ function ficha(req, f, serie) {
   const botao = começado(p) ? `▶ Continuar${nome} (${relogio(p.t)})` : `▶ Assistir${nome}`;
   const item = (e) => {
     const q = todas[relativo(e.f)];
-    return `<a class="episodio${e.f === alvo.f ? ' atual' : ''}" href="/assistir/${relativo(e.f)}"><b>${rotulo(e)}</b><span>${esc(nomeFilme(e.f))}</span><i>${visto(q) ? '✓ visto' : começado(q) ? relogio(q.t) : ''}</i>${q && q.d ? `<u style="width:${Math.min(100, Math.round((q.t / q.d) * 100))}%"></u>` : ''}</a>`;
+    return `<a class="episodio${e.f === alvo.f ? ' atual' : ''}" href="/assistir/${relativo(e.f)}"><b>Episódio ${e.episodio || '?'}</b><span>${esc(nomeFilme(e.f).replace(/^\d{1,3}\s*[-._]\s*/, ''))}</span><i>${visto(q) ? '✓ visto' : começado(q) ? relogio(q.t) : ''}</i>${q && q.d ? `<u style="width:${Math.min(100, Math.round((q.t / q.d) * 100))}%"></u>` : ''}</a>`;
   };
   return cinemaPagina(`<header class="destaque ficha">${cena(alvo.f)}
 <h1>${esc(titulo)}</h1><p class="dados">${esc(linha)}</p>${mais.sinopse ? `<p class="sinopse">${esc(mais.sinopse)}</p>` : ''}
 <div class="botoes-filme"><a class="assistir" href="/assistir/${relativo(alvo.f)}">${botao}</a>
 ${começado(p) ? `<a class="outro" href="/assistir/${relativo(alvo.f)}?inicio=0">Do começo</a>` : ''}
-<a class="outro" href="${esc(linkVlc(req, alvo.f))}" target="_blank">Abrir no VLC</a><a class="outro" href="/filmes">← Filmes</a></div></header>
-${serie ? `<div class="episodios">${serie.episodios.map(item).join('')}</div>` : ''}`);
+<a class="outro" href="${esc(linkVlc(req, alvo.f))}" target="_blank">Abrir no VLC</a><a class="outro" href="/filmes">← Filmes</a>${tirarDoCelular(serie ? null : f)}</div></header>
+${temporadas.length > 1 ? `<div class="temporadas" id="temporadas">${temporadas.map((n) => `<a href="?t=${n}#temporadas"${n === aberta ? ' aria-current="true"' : ''}>Temporada ${n}</a>`).join('')}</div>` : ''}
+${serie ? `<div class="episodios">${serie.episodios.filter((e) => e.temporada === aberta).map(item).join('')}</div>` : ''}`);
+}
+
+// Removing only takes the copy off the phone: Drive keeps the film.
+function tirarDoCelular(f) {
+  const d = f && biblioteca.doFilme(f);
+  if (!d) return '';
+  return `<form method="post" action="/biblioteca/tirar?i=${encodeURIComponent(d.chave)}&a=${encodeURIComponent(d.id)}" onsubmit="return confirm('Tirar do celular? Continua no Drive.')"><button class="outro">Tirar do celular</button></form>`;
+}
+
+// The row of films that are still only in Drive. It exists only with internet.
+function fileiraDrive(lista) {
+  if (!lista || !lista.length) return '';
+  const cartao = (d) => {
+    const imagem = d.id ? (fs.existsSync(path.join(INFO, `${d.nome}.jpg`)) ? `/capa-drive?n=${encodeURIComponent(d.nome)}` : '') : `/biblioteca/capa?i=${encodeURIComponent(d.chave)}`;
+    const acao = d.baixando ? '<small>Baixando…</small>' : d.naFila ? '<small>Na fila</small>'
+      : d.varios > 1 ? '<a class="escolher" href="/biblioteca?aba=filme">Escolher</a>'
+        : `<form method="post" action="/biblioteca/baixar?i=${encodeURIComponent(d.chave)}${d.id ? `&a=${encodeURIComponent(d.id)}` : ''}"><button>⬇ Baixar</button></form>`;
+    return `<div class="drive"><div class="capa" title="${esc(d.nome)}">${imagem ? `<img src="${imagem}" alt="" loading="lazy" onerror="this.remove()">` : ''}<b>${esc(d.nome)}</b></div>${acao}<small>${d.tam}</small></div>`;
+  };
+  const andando = lista.some((d) => d.baixando || d.naFila);
+  return `<h2>No Drive, para baixar</h2><div class="fileira">${lista.map(cartao).join('')}</div>${andando ? '<script>setTimeout(() => location.reload(), 8000)</script>' : ''}`;
 }
 
 // Cover and data chosen by the owner: next to the movie (Drive) or in ~/naspro/info, which the Drive copy never touches.
@@ -407,7 +419,7 @@ function extras(f) {
   return { ...dados, sinopse: String(dados.sinopse || ler('.txt')).trim().slice(0, 400) };
 }
 
-function filmes(req) {
+async function filmes(req) {
   if (!emCasa(req)) return cinemaPagina('<p class="vazio">Para assistir, use o Wi-Fi de casa ou o Tailscale.</p>');
   const { filmes: soltos, series } = acervo();
   const todas = posicoes();
@@ -416,7 +428,8 @@ function filmes(req) {
     ...soltos.map((f) => ({ f, titulo: fichaFilme(f).titulo, href: linkFicha(f), mtime: quando(f), arquivos: [f] })),
     ...series.map((x) => ({ f: x.episodios[0].f, titulo: x.nome, href: linkSerie(x), mtime: Math.max(...x.episodios.map((e) => quando(e.f))), arquivos: x.episodios.map((e) => e.f), serie: x })),
   ];
-  if (!titulos.length) return cinemaPagina('<p class="vazio">Ainda não há filmes. Coloque-os na pasta de filmes do Drive.</p>');
+  const noDrive = fileiraDrive(await biblioteca.filmesDoDrive());
+  if (!titulos.length) return cinemaPagina(noDrive || '<p class="vazio">Nenhum filme no celular. Com internet, os do Drive aparecem aqui.</p>');
   const recentes = [...titulos].sort((a, b) => b.mtime - a.mtime);
   const fileiras = new Map();
   for (const t of [...titulos].sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt'))) {
@@ -434,7 +447,8 @@ function filmes(req) {
   const fileira = (nome, itens) => itens.length ? `<h2>${esc(nome)}</h2><div class="fileira">${itens.map(capa).join('')}</div>` : '';
   const ultima = (t) => Math.max(0, ...t.arquivos.map((f) => todas[relativo(f)]?.quando || 0));
   const continuar = titulos.filter((t) => ultima(t) && (t.serie || começado(todas[relativo(t.f)]))).sort((a, b) => ultima(b) - ultima(a));
-  const estrela = recentes[0];
+  // A title that has just arrived has no artwork yet: it waits before taking the big picture.
+  const estrela = recentes.find((t) => imagemDe(t.f, '-fundo')) || recentes[0];
   const { titulo, dados } = estrela.serie ? { titulo: estrela.titulo, dados: `${estrela.arquivos.length} episódios` } : fichaFilme(estrela.f);
   const mais = extras(estrela.f);
   const linha = [dados, mais.classificacao, estrela.serie ? '' : mais.duracao, mais.genero, mais.nota && `★ ${mais.nota} IMDb`].filter(Boolean).join(' · ');
@@ -444,7 +458,8 @@ function filmes(req) {
 <a class="outro" href="${esc(estrela.href)}">Mais informações</a></div></header>
 ${fileira('Continuar assistindo', continuar)}
 ${fileira('Chegaram agora', recentes.slice(0, 12))}
-${titulos.length > 1 ? [...fileiras].sort(([a], [b]) => a.localeCompare(b, 'pt')).map(([n, itens]) => fileira(n, itens)).join('') : ''}`);
+${titulos.length > 1 ? [...fileiras].sort(([a], [b]) => a.localeCompare(b, 'pt')).map(([n, itens]) => fileira(n, itens)).join('') : ''}
+${noDrive}`);
 }
 
 const TIPOS_VIDEO = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mkv': 'video/x-matroska', '.webm': 'video/webm', '.avi': 'video/x-msvideo', '.mov': 'video/quicktime' };
@@ -673,7 +688,6 @@ const CSS_CONECTORES = `<style>
 
 async function conectores(req) {
   const e = await estado();
-  const copia = ultimaCopia();
   const linha = (nome, ok, texto) => `<li${ok ? '' : ' class="fora"'}><i></i><div><b>${nome}</b><span>${ok ? texto : 'Desligado'}</span></div></li>`;
   // Read on every visit, so a new address shows up by itself.
   const ips = [...(await run('ifconfig', [])).matchAll(/inet (?:addr:)?(\d+\.\d+\.\d+\.\d+)/g)].map((m) => m[1]);
@@ -690,7 +704,7 @@ ${link('Fixo', '', tailscale, 'Em qualquer lugar, com o Tailscale ligado. Abre t
 ${link('Casa', ' casa', casa, 'Só no Wi-Fi de casa. Abre música, filmes e controle remoto.')}
 <p class="rotulo">Ligações</p>
 <ul class="lista">
-${linha('Google Drive', e.programas.copiador && copia, `Copiando, última vez ${esc(copia)}`)}
+${linha('Google Drive', true, 'Biblioteca. O celular não altera nada nele')}
 ${linha('NASPro SYS (Telegram)', e.programas['bot-servidor'], 'Ligado')}
 ${linha('NASPro IA (Telegram)', e.programas['telegram-ia-bridge'], 'Ligado')}
 ${linha('Tailscale', tailscale || reservado(req), 'Ligado')}
@@ -814,16 +828,19 @@ async function atender(req, res) {
   if (url === '/musicas' || url === '/musicas/') { res.writeHead(302, { Location: '/musicas/app/' }); return res.end(); }
   if (url.startsWith('/musicas/')) return tocador(req, res);
   if (await controle(req, res, url)) return undefined;
-  if (url === '/atualizar' && req.method === 'POST') {
-    if (emCasa(req)) fs.writeFileSync(PEDIDO, '');
-    res.writeHead(303, { Location: '/' });
-    return res.end();
-  }
+  if (await biblioteca.rota(req, res, url)) return undefined;
   if (await cinema(req, res, url)) return undefined;
   const icone = url.match(/^\/icone-(192|512)\.png$/);
   if (icone) {
     res.writeHead(200, { 'Content-Type': 'image/png' });
     return fs.createReadStream(path.join(__dirname, `icone-${icone[1]}.png`)).on('error', () => res.destroy()).pipe(res);
+  }
+  if (url === '/capa-drive') {
+    const nome = path.basename(new URL(req.url, 'http://x').searchParams.get('n') || '');
+    const capa = emCasa(req) && path.join(INFO, `${nome}.jpg`);
+    if (!capa || !fs.existsSync(capa)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    return fs.createReadStream(capa).on('error', () => res.destroy()).pipe(res);
   }
   if (url === '/app.webmanifest') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
@@ -842,6 +859,10 @@ async function atender(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
   return res.end(html);
 }
+
+const biblioteca = require('./biblioteca.js')({ pagina, esc, emCasa });
+biblioteca.vigiar();
+require('./nomes.js').vigiar(); // only when the file nomes.ligado exists
 
 http.createServer((req, res) => {
   atender(req, res).catch((err) => {
