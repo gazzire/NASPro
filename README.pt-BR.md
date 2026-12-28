@@ -8,6 +8,7 @@ Central de mídia pessoal em um celular Android antigo. [English](README.md)
 ## Guias
 
 - [Ligar o Google Drive](docs/drive.pt-BR.md)
+- [Biblioteca](docs/library.pt-BR.md)
 - [Cópia automática e tocador](docs/auto-copy.pt-BR.md)
 - [Mordomo no Telegram](docs/telegram.pt-BR.md)
 - [Tela inicial](docs/home.pt-BR.md)

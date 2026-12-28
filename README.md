@@ -8,6 +8,7 @@ Personal home media center on an old Android phone. [Português](README.pt-BR.md
 ## Guides
 
 - [Connect Google Drive](docs/drive.md)
+- [Library](docs/library.md)
 - [Automatic copy and player](docs/auto-copy.md)
 - [Telegram butler](docs/telegram.md)
 - [Home screen](docs/home.md)
