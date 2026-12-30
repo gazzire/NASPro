@@ -5,6 +5,12 @@ Central de mídia pessoal em um celular Android antigo. [English](README.md)
 - [Página](https://gazzire.github.io/NASPro/)
 - [Política de privacidade](https://gazzire.github.io/NASPro/privacy.html)
 
+## O que faz
+
+- Transforma um celular Android antigo em servidor de casa para filmes e músicas, aberto de qualquer aparelho por um endereço só.
+- Usa o seu Google Drive como biblioteca; o celular guarda o que você escolher e toca sem internet.
+- Um robô no Telegram manda os endereços do tocador e o estado do celular, e controla a música.
+
 ## Guias
 
 - [Ligar o Google Drive](docs/drive.pt-BR.md)
